@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "alias": "inkling-unbound-v3.1",
+      "model": "/home/nicho/models/Inkling-2-Mini-Unbound-v3.1-NVFP4-q8.basalt",
+      "max-context": 131072,
+      "idle-unload": 1800,
+      "fit-max-tokens": true
+    }
+  ],
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8085
+  },
+  "engine": {
+    "ram-reserve-mib": 512,
+    "spec": 16
+  }
+}
