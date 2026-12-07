@@ -33,9 +33,11 @@ Private repo consolidating all research, benchmarks, and tuning notes for the lo
 - `reports/` — dated session reports
 - `assets/` — supporting files
 
-## Current state (2026-12-06)
+## Current state (2026-12-07)
 
 - Service running: `basalt-unbound.service` (Restart=always, RestartSec=1, watchdog every 30s)
-- Config: `basalt-unbound.json` — spec=16, ram-reserve-mib=512, max-context=131072, idle-unload=1800, port 8085
-- Hermes: provider `basalt` + alias `unbound`, fallback chain = ollama-local/inkling2-mini-64k only
+- Config: `basalt-unbound.json` — **spec=8**, grammar on, fp16, 1 slot, ram-reserve-mib=512, max-context=131072, idle-unload=1800, port 8085
+- Hermes: provider `basalt` + alias `unbound`, fallback chain = jeff qwen4-35b-a3b → ollama-local/inkling2-mini-64k
 - NVML broken (driver drift 595.112 vs kernel 595.99) — reboot outstanding; CUDA still loads
+- 2026-12-07 tuning pass: spec=8 beats spec=16 (tg 178 vs 154 t/s, pp 8k/32k ~3.9k vs ~0.8k/2.3k); grammar off and kv=fp8 and parallel=2 all rejected (see reports/2026-12-07-humility-tuning-pass.md)
+- Head-to-head vs qwen4-35b-a3b (jeff): Humility 25/28 vs qwen 23/28 on the quality battery
