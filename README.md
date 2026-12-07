@@ -2,7 +2,7 @@
 
 Private repo consolidating all research, benchmarks, and tuning notes for the local Inkling-2-Mini-Unbound-v3.1 model on fenrir (RTX 3090 24GB, 14GB RAM).
 
-**Model:** `inkling-unbound-v3.1` — Inkling-2-Mini-Unbound v3.1 (nokeepai/Inkling-2-Mini-Unbound v3.1)
+**Model:** `inkling-unbound-v3.1` — **"Humility"** (official name, Nacho 2026-12-07): Inkling-2-Mini-Unbound v3.1 (nokeepai/Inkling-2-Mini-Unbound v3.1)
 **Pack:** `/home/nicho/models/Inkling-2-Mini-Unbound-v3.1-NVFP4-q8.basalt` (19 GB, NVFP4-q8, sha256 `4daef29325bae3dc8cb07d435204087855be0cfda78dc9ac7c7e317a10c7301c`)
 **Engine:** Basalt (custom sm_86 build f897e08391)
 **Serving:** systemd user unit `basalt-unbound.service` on `127.0.0.1:8085/v1`
