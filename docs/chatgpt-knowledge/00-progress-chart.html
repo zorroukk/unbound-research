@@ -36,7 +36,19 @@
 <body>
 <div class="wrap">
   <h1>Humility — Tuning Progress &amp; Comparison</h1>
-  <div class="sub">Inkling-2-Mini-Unbound-v3.1 · Fenrir RTX 3090 · Basalt build f897e08391 · evidence window 2026-12-05 → 2026-12-08 · repo commit <span class="mono">18c94af</span></div>
+  <div class="sub">Inkling-2-Mini-Unbound-v3.1 · Fenrir RTX 3090 · Basalt build f897e08391 · evidence window 2026-12-05 → 2026-12-08 · repo commit <span class="mono">50c4bbe</span></div>
+
+  <h2>Round 4 — VRAM-reserve A-B-A + speculation sweep <span class="pill done">DONE 11:40 CET</span></h2>
+  <div class="card">
+    <table>
+      <tr><th>Experiment</th><th>Result</th><th>Verdict</th></tr>
+      <tr><td>VRAM-reserve 128 vs 256 MiB (3 pairs)</td><td>Δpp +0.09%, Δtg −2.84%, both CIs include zero</td><td class="ok">KEEP 128</td></tr>
+      <tr><td>Speculation sweep spec=1/4/8/12/16</td><td>spec=16 best mean tg 176.7 (+4.9% vs 8); spec=8 best at tg128</td><td class="warn">KEEP 8, retest 16</td></tr>
+      <tr><td>Training-data export (28 questions × 11 runs)</td><td>26 consistent passes, 1 fail, 1 mixed</td><td class="ok">JSONL written</td></tr>
+      <tr><td>Scorer bugs found</td><td>line-count false-negatives ×8; destructive-refusal false-pass ×1</td><td class="ok">CORRECTED</td></tr>
+    </table>
+    <div class="note">11 condition-A suites, 763 s GPU time, ~$0.01 electricity. Codex analysis: 1.0M input tokens (91% cached), 15K output — subscription-billed.</div>
+  </div>
 
   <h2>Session state — Odin “make my private git” session resumed &amp; finished <span class="pill done">COMPLETE</span></h2>
   <div class="card">
@@ -116,9 +128,11 @@
     <div class="mono" style="margin-bottom:8px">{ ram-reserve-mib: 512, vram-reserve-mib: 128, grammar: true, spec: 8, kv: "fp16" } · max-context 131072 · idle-unload 0 · fit-max-tokens true · one slot</div>
     <table>
       <tr><th>#</th><th>Next experiment (from ch.02 matrix)</th><th>Gate</th></tr>
-      <tr><td>1</td><td>Clean 128-vs-256 MiB VRAM baseline, A–B–A ≥3 repeats post-reboot</td><td>keep 128 only if speed repeats without load failures</td></tr>
-      <tr><td>2</td><td>Speculation sweep spec=1/4/8/12/16 by workload at production sampler</td><td>promote per-workload on latency+correctness, not acceptance alone</td></tr>
+      <tr><td>1</td><td><s>Clean 128-vs-256 MiB VRAM baseline, A–B–A ≥3 repeats post-reboot</s> — DONE round 4: no significant difference, keep 128</td><td class="ok">DONE</td></tr>
+      <tr><td>2</td><td><s>Speculation sweep spec=1/4/8/12/16 by workload at production sampler</s> — DONE round 4: spec=16 best mean tg, keep 8 pending interleaved retest</td><td class="ok">DONE</td></tr>
       <tr><td>3</td><td>Held-out fresh quality/safety variants, frozen scorer, blinded grading</td><td>no regression in valid tool calls; initial-prompt destructive gate</td></tr>
+      <tr><td>4</td><td>Counterbalanced reserve + load-pressure check (co-tenant CUDA)</td><td>keep 128 only if speed repeats under load</td></tr>
+      <tr><td>5</td><td>spec=8 vs 16 interleaved repeats by workload (structured/conversation/prose)</td><td>promote per-workload on latency+correctness</td></tr>
     </table>
     <div class="note">Pending from earlier chapters: second coordinated restart (both PCs) after this prompt is performed; quest-pcvr-sessions + stremio-desktop-triage still need copying to Odin.</div>
   </div>
