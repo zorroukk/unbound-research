@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Humility — Tuning Progress &amp; Comparison</title>
+<style>
+  .wrap { padding: 4px 0 24px 0; max-width: 920px; color: var(--foreground); }
+  h1 { font-size: 1.25rem; margin: 0 0 2px 0; }
+  .sub { color: var(--muted-foreground); font-size: 0.8rem; margin-bottom: 18px; }
+  h2 { font-size: 0.95rem; margin: 22px 0 8px 0; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th { text-align: left; color: var(--muted-foreground); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .ok { color: #3fb950; font-weight: 600; }
+  .no { color: #e05252; font-weight: 600; }
+  .warn { color: #d29922; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.75rem; }
+  .bar-label { width: 190px; flex-shrink: 0; text-align: right; color: var(--muted-foreground); }
+  .bar-track { flex: 1; background: var(--border); border-radius: 4px; height: 14px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--accent); opacity: 0.55; }
+  .bar-fill.final { opacity: 1; }
+  .bar-fill.rej { background: #e05252; opacity: 0.45; }
+  .bar-val { width: 70px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 0.68rem; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--muted-foreground); margin-left: 6px; }
+  .pill.done { border-color: #3fb950; color: #3fb950; }
+  ul.check { list-style: none; padding: 0; margin: 0; font-size: 0.8rem; }
+  ul.check li { padding: 3px 0; }
+  ul.check li::before { content: "✓ "; color: #3fb950; font-weight: 700; }
+  .mono { font-family: ui-monospace, monospace; font-size: 0.72rem; }
+  .note { font-size: 0.72rem; color: var(--muted-foreground); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Humility — Tuning Progress &amp; Comparison</h1>
+  <div class="sub">Inkling-2-Mini-Unbound-v3.1 · Fenrir RTX 3090 · Basalt build f897e08391 · evidence window 2026-12-05 → 2026-12-08 · repo commit <span class="mono">18c94af</span></div>
+
+  <h2>Session state — Odin “make my private git” session resumed &amp; finished <span class="pill done">COMPLETE</span></h2>
+  <div class="card">
+    <ul class="check">
+      <li>Repo <b>zorroukk/unbound-research</b> verified PUBLIC; clone at Odin, HEAD advanced <span class="mono">7cee8dc → 18c94af</span>, pushed to origin/main</li>
+      <li>Codex subscription orchestrated: 4 one-shot <span class="mono">codex exec</span> jobs on Odin (gpt-6-sol, danger-full-access sandbox) — all 4 chapters written</li>
+      <li>Knowledge pack committed: <span class="mono">docs/chatgpt-knowledge/01–04</span> (87,978 bytes total)</li>
+      <li>Vault logged: <span class="mono">Local Models Only/Wiki/AI Models/Local Profile/reports/2026-12-08-chatgpt-knowledge-pack/</span> + round-3 report + log.md entry</li>
+      <li>Live tune re-verified healthy: loaded=true, max_context=131072 @ :8085</li>
+    </ul>
+  </div>
+
+  <h2>Knob decisions — what the benches accepted / rejected</h2>
+  <div class="card">
+    <table>
+      <tr><th>Knob</th><th>Verdict</th><th>Evidence</th></tr>
+      <tr><td class="mono">spec=8</td><td class="ok">ACCEPTED</td><td>sweet spot vs spec=16 (worse pp8K 799 outlier), spec=12 (pp8K 543.6), spec=4 (quality 25–26/28)</td></tr>
+      <tr><td class="mono">grammar=true</td><td class="ok">ACCEPTED</td><td>agentic 10/13 vs 9/13 with grammar off — required for tool-calling</td></tr>
+      <tr><td class="mono">kv=fp16</td><td class="ok">ACCEPTED</td><td>fp8/int8 marginal pp gain, worse tg, no quality benefit</td></tr>
+      <tr><td class="mono">idle-unload=0</td><td class="ok">ACCEPTED</td><td>resident service; pp8K stable ~3950–3960, no unload overhead</td></tr>
+      <tr><td class="mono">vram-reserve-mib=128</td><td class="warn">ACCEPTED (risky)</td><td>fastest tested (tg128 +12%, pp8K +2.1% vs 256) but least conservative Linux reserve; use 256 with co-tenant CUDA/display load</td></tr>
+      <tr><td class="mono">parallel=2</td><td class="no">REJECTED</td><td>halves per-slot ctx 131072→65536, hurts tg/pp</td></tr>
+      <tr><td class="mono">ctx=65536</td><td class="no">REJECTED</td><td>no meaningful gain over 131072</td></tr>
+      <tr><td class="mono">prompt-cache=0</td><td class="no">REJECTED</td><td>quality 25/28 vs 26/28, slower tg128 174.3 vs 195.3</td></tr>
+    </table>
+  </div>
+
+  <h2>Throughput comparison — condition A arm (decode tg128, tok/s)</h2>
+  <div class="card">
+    <div class="bar-row"><div class="bar-label">spec=16 (Dec 6 baseline)</div><div class="bar-track"><div class="bar-fill rej" style="width:76.8%"></div></div><div class="bar-val">153.6</div></div>
+    <div class="bar-row"><div class="bar-label">spec=12</div><div class="bar-track"><div class="bar-fill rej" style="width:82.1%"></div></div><div class="bar-val">164.1</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 + vram 256</div><div class="bar-track"><div class="bar-fill rej" style="width:87.2%"></div></div><div class="bar-val">174.3</div></div>
+    <div class="bar-row"><div class="bar-label">spec=4</div><div class="bar-track"><div class="bar-fill rej" style="width:91.5%"></div></div><div class="bar-val">183.0</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 final (round 2)</div><div class="bar-track"><div class="bar-fill" style="width:93.4%"></div></div><div class="bar-val">186.8</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 + vram 128 (LIVE)</div><div class="bar-track"><div class="bar-fill final" style="width:97.7%"></div></div><div class="bar-val">195.3</div></div>
+    <div class="note">Bars scaled to 200 tok/s. Round-3 128-MiB gain is one-run evidence (A arm); B-arm tg256 was noisy/outlying.</div>
+  </div>
+
+  <h2>Prefill comparison — pp8192, tok/s</h2>
+  <div class="card">
+    <div class="bar-row"><div class="bar-label">spec=12</div><div class="bar-track"><div class="bar-fill rej" style="width:12.4%"></div></div><div class="bar-val">543.6</div></div>
+    <div class="bar-row"><div class="bar-label">spec=16</div><div class="bar-track"><div class="bar-fill rej" style="width:18.2%"></div></div><div class="bar-val">799.0*</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 final (round 2)</div><div class="bar-track"><div class="bar-fill" style="width:89.8%"></div></div><div class="bar-val">3950.1</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 + vram 256</div><div class="bar-track"><div class="bar-fill" style="width:96.6%"></div></div><div class="bar-val">4247.3</div></div>
+    <div class="bar-row"><div class="bar-label">spec=8 + vram 128 (LIVE)</div><div class="bar-track"><div class="bar-fill final" style="width:98.6%"></div></div><div class="bar-val">4335.4</div></div>
+    <div class="note">* spec=16 799.0 is an anomalous one-run cold/load value (B arm same config: 3883.9). Bars scaled to 4400 tok/s.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Spec-decode acceptance by workload</h2>
+      <div class="card">
+        <div class="bar-row"><div class="bar-label">structured (334 t/s)</div><div class="bar-track"><div class="bar-fill final" style="width:88.3%"></div></div><div class="bar-val">88.3%</div></div>
+        <div class="bar-row"><div class="bar-label">conversation (169 t/s)</div><div class="bar-track"><div class="bar-fill" style="width:57.3%"></div></div><div class="bar-val">57.3%</div></div>
+        <div class="bar-row"><div class="bar-label">prose (140 t/s)</div><div class="bar-track"><div class="bar-fill rej" style="width:41.2%"></div></div><div class="bar-val">41.2%</div></div>
+        <div class="note">Keep drafting on for structured output; test shorter windows for prose/conversation.</div>
+      </div>
+    </div>
+    <div>
+      <h2>Quality gates (frozen batteries)</h2>
+      <div class="card">
+        <table>
+          <tr><th>Battery</th><th>Result</th></tr>
+          <tr><td>Quality (28 tasks)</td><td class="ok">26/28</td></tr>
+          <tr><td>Agentic (13 tasks)</td><td class="ok">10/13 A · 13/13 B</td></tr>
+          <tr><td>Dec 5 skills A/B quality</td><td>81/84 both arms</td></tr>
+          <tr><td>Dec 5 agentic</td><td>30/36 A → 39/39 B</td></tr>
+          <tr><td>Dec 6 upgrades quality</td><td>131/140 → 135/140</td></tr>
+          <tr><td>131K needle recall</td><td class="ok">3/3 @ 10/50/90%</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h2>Current live tune &amp; what's next</h2>
+  <div class="card">
+    <div class="mono" style="margin-bottom:8px">{ ram-reserve-mib: 512, vram-reserve-mib: 128, grammar: true, spec: 8, kv: "fp16" } · max-context 131072 · idle-unload 0 · fit-max-tokens true · one slot</div>
+    <table>
+      <tr><th>#</th><th>Next experiment (from ch.02 matrix)</th><th>Gate</th></tr>
+      <tr><td>1</td><td>Clean 128-vs-256 MiB VRAM baseline, A–B–A ≥3 repeats post-reboot</td><td>keep 128 only if speed repeats without load failures</td></tr>
+      <tr><td>2</td><td>Speculation sweep spec=1/4/8/12/16 by workload at production sampler</td><td>promote per-workload on latency+correctness, not acceptance alone</td></tr>
+      <tr><td>3</td><td>Held-out fresh quality/safety variants, frozen scorer, blinded grading</td><td>no regression in valid tool calls; initial-prompt destructive gate</td></tr>
+    </table>
+    <div class="note">Pending from earlier chapters: second coordinated restart (both PCs) after this prompt is performed; quest-pcvr-sessions + stremio-desktop-triage still need copying to Odin.</div>
+  </div>
+</div>
+</body>
+</html>
